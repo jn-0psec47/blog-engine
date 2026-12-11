@@ -65,9 +65,9 @@
       <div class="meta">{{ post.meta }}</div>
       {% if post.locked %}
         <h2>{{ post.title }}</h2>
-        <p class="status">Encrypted - releases automatically when the timer reaches zero.</p>
+        <p class="status">Encrypted - releases automatically.</p>
       {% else %}
-        <h2><a href="/post/{{ post.id }}">{{ post.title }}</a></h2>
+        <h2><a href="/files/posts/{{ post.id }}.html">{{ post.title }}</a></h2>
         <p>{{ post.teaser }}</p>
       {% endif %}
     </div>

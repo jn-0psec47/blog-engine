@@ -1,3 +1,5 @@
 venv/
 encrypted/*
 posts/*
+keys/*
+__pycache__/
