@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="refresh" content="60">
+<title>the rocking chair</title>
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --fg: #e6e6e6;
+    --dim: #7a7a7a;
+    --line: #262626;
+    --accent: #c94f4f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 60px 24px 100px;
+    line-height: 1.6;
+  }
+  header { margin-bottom: 36px; }
+  h1 { font-size: 1.3rem; font-weight: 600; margin: 0 0 6px; letter-spacing: -0.2px; }
+  .tagline { color: var(--dim); font-size: 0.85rem; margin: 0; }
+  .countdown {
+    border: 1px solid var(--line);
+    padding: 18px 20px;
+    margin-bottom: 36px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .countdown .label { color: var(--dim); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px; }
+  .countdown .clock { font-size: 1.3rem; font-variant-numeric: tabular-nums; color: var(--accent); }
+  .post { padding: 20px 0; border-bottom: 1px solid var(--line); }
+  .post:last-child { border-bottom: none; }
+  .post .meta { color: var(--dim); font-size: 0.78rem; margin-bottom: 6px; }
+  .post h2 { font-size: 1.05rem; font-weight: 600; margin: 0 0 8px; }
+  .post h2 a { color: var(--fg); text-decoration: none; }
+  .post h2 a:hover { text-decoration: underline; }
+  .post p { margin: 0; font-size: 0.92rem; color: #b3b3b3; }
+  .post.locked h2 { color: var(--dim); }
+  .post.locked .status { color: var(--accent); font-size: 0.8rem; }
+  footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--dim); font-size: 0.76rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>the rocking chair</h1>
+  <p class="tagline"></p>
+</header>
+
+<div class="countdown">
+  <span class="label">next release in</span>
+  <span class="clock">{{ countdown }}</span>
+</div>
+
+<main>
+  {% for post in posts %}
+    <div class="post {{ 'locked' if post.locked }}">
+      <div class="meta">{{ post.meta }}</div>
+      {% if post.locked %}
+        <h2>{{ post.title }}</h2>
+        <p class="status">Encrypted - releases automatically when the timer reaches zero.</p>
+      {% else %}
+        <h2><a href="/post/{{ post.id }}">{{ post.title }}</a></h2>
+        <p>{{ post.teaser }}</p>
+      {% endif %}
+    </div>
+  {% endfor %}
+</main>
+
+<footer>
+  © the rocking chair — j. opsec
+</footer>
+
+</body>
+</html>
