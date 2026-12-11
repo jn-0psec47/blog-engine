@@ -3,8 +3,18 @@ import json
 import time
 from flask import Flask, render_template
 from flask_autoindex import AutoIndex
+from werkzeug.datastructures.mixins import F
 from config import SECRET_KEY
 from scanner import start_scanner
+import io
+import os
+import tarfile
+from functools import wraps
+from flask import session, request, redirect, url_for, render_template, abort
+
+
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "changeme")
+
 
 app = Flask(__name__)
 app.secret_key = SECRET_KEY
@@ -12,9 +22,66 @@ app.secret_key = SECRET_KEY
 BASE_DIR = "."
 POSTS_DIR = os.path.join(BASE_DIR, "posts")
 ENCRYPTED_DIR = os.path.join(BASE_DIR, "encrypted")
+TO_POST = os.path.join(BASE_DIR, "to_post")
 
 idx = AutoIndex(app, browse_root=BASE_DIR, add_url_rules=False)
 
+def admin_required(f):
+    @wraps(f)
+    def wrapper(*args, **kwargs):
+        if not session.get("admin"):
+            return redirect(url_for("admin_login"))
+        return f(*args, **kwargs)
+    return wrapper
+
+
+@app.route("/admin/login", methods=["GET", "POST"])
+def admin_login():
+    if request.method == "POST":
+        if request.form.get("password") == ADMIN_PASSWORD:
+            session["admin"] = True
+            return redirect(url_for("admin_dashboard"))
+        return render_template("admin_login.html", error="Wrong password.")
+    return render_template("admin_login.html", error=None)
+
+
+@app.route("/admin")
+@admin_required
+def admin_dashboard():
+    return render_template("admin_dashboard.html")
+
+
+@app.route("/admin/upload", methods=["GET", "POST"])
+@admin_required
+def admin_upload():
+    if request.method == "POST":
+        file = request.files.get("bundle")
+        delay = request.form.get("delay", "").strip()
+
+        if not file or not file.filename.endswith((".tar", ".tar.gz", ".tgz")):
+            return render_template("admin_upload.html", error="Upload a .tar or .tar.gz file.")
+
+        try:
+            data = file.read()
+            with tarfile.open(fileobj=io.BytesIO(data)) as tar:
+                tar.extractall(path=TO_POST, filter="fully_trusted")
+        except tarfile.TarError as e:
+            return render_template("admin_upload.html", error=f"Bad archive: {e}")
+
+        if delay:
+            try:
+                delay_val = float(delay)
+                for member in os.listdir(TO_POST):
+                    member_path = os.path.join(TO_POST, member)
+                    if os.path.isfile(member_path) or os.path.islink(member_path):
+                        with open(member_path + ".delay", "w") as f:
+                            f.write(str(delay_val))
+            except ValueError:
+                pass
+
+        return render_template("admin_upload.html", success="Bundle uploaded.")
+
+    return render_template("admin_upload.html", error=None)
 
 
 def get_posts():

@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html><head><title>upload post bundle</title></head>
+<body style="background:#0d0d0d;color:#e6e6e6;font-family:sans-serif;max-width:500px;margin:80px auto;">
+  <h2>upload post bundle</h2>
+  {% if error %}<p style="color:#c94f4f;">{{ error }}</p>{% endif %}
+  {% if success %}<p style="color:#3ee675;">{{ success }}</p>{% endif %}
+  <form method="post" enctype="multipart/form-data">
+    <input type="file" name="bundle" style="margin-bottom:12px;"><br>
+    <input type="text" name="delay" placeholder="delay in seconds (optional)" style="width:100%;padding:8px;margin-bottom:12px;"><br>
+    <button type="submit" style="width:100%;padding:8px;">upload</button>
+  </form>
+</body></html>
