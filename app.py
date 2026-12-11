@@ -1,7 +1,7 @@
 import os
 import json
 import time
-from flask import Flask, render_template
+from flask import Flask, render_template, send_file
 from flask_autoindex import AutoIndex
 from werkzeug.datastructures.mixins import F
 from config import SECRET_KEY
@@ -138,11 +138,25 @@ def home():
     return render_template("index.html", posts=posts, countdown=countdown)
 
 
+ALLOWED_EXT = (".html", ".htm", ".css")
+
 @app.route("/files/")
 @app.route("/files/<path:path>")
 def browse(path="."):
-    return idx.render_autoindex(path, endpoint="browse")
+    requested = os.path.abspath(os.path.join(BASE_DIR, path))
 
+    if not requested.startswith(os.path.abspath(BASE_DIR)):
+        abort(403)
+
+    if os.path.isfile(requested):
+        if not requested.endswith(ALLOWED_EXT):
+            return "No no no!", 403
+        return send_file(requested)
+
+    if os.path.isdir(requested):
+        return idx.render_autoindex(path, endpoint="browse")
+
+    abort(404)
 start_scanner()
 
 if __name__ == "__main__":
