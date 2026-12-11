@@ -1,3 +1,4 @@
 import os
-SECRET_KEY = "AN:5&obmFh/vTW5lO#zM"
-DEBUG = True
+
+SECRET_KEY = os.environ.get("SECRET_KEY")
+DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
