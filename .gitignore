@@ -3,3 +3,4 @@ encrypted/*
 posts/*
 keys/*
 __pycache__/
+.env
